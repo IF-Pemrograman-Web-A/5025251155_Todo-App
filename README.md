@@ -8,7 +8,7 @@
 ## Dokumentasi dan Preview E07
  
 ### Ringkasan Implementasi
-Pada E07, Todo App yang sudah dikembangkan pada E06 di-deploy ke Alwaysdata agar bisa diakses secara online melalui HTTPS. Kredensial aplikasi dipindahkan ke file .env, sedangkan database lokal diekspor dan diimpor ke server. Saya juga membuat staging environment sebagai bagian dari pengerjaan poin opsional.
+Pada E07, Todo App yang sudah dikembangkan pada E06 di-deploy ke Alwaysdata agar bisa diakses secara online melalui HTTPS. Kredensial aplikasi dipindahkan ke file .env, sedangkan database lokal diekspor dan diimpor ke server. Saya juga membuat staging environment tempat percobaan sementara sebelum dipindahkan hasilnya ke production.
  
 ### Deployment URL
  
