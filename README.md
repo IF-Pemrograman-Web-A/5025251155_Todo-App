@@ -3,98 +3,75 @@
     NRP     : 5025251155
     Prodi   : Teknik Informatika
     Kelas   : Pemrograman Web (A)
-
-
-## Dokumentasi dan Preview E06
-
+ 
+ 
+## Dokumentasi dan Preview E07
+ 
 ### Ringkasan Implementasi
-Pada E06, Todo App dari E05 dikembangkan agar komunikasi antara frontend dan backend memakai RESTful API. Proses tambah, tampil, ubah, centang, dan hapus todo yang sebelumnya dijalankan lewat form PHP sekarang dijalankan lewat endpoint api.php dengan http method yang sesuai.
+Pada E07, Todo App yang sudah dikembangkan pada E06 di-deploy ke Alwaysdata agar bisa diakses secara online melalui HTTPS. Kredensial aplikasi dipindahkan ke file .env, sedangkan database lokal diekspor dan diimpor ke server. Saya juga membuat staging environment sebagai bagian dari pengerjaan poin opsional.
+ 
+### Deployment URL
+ 
+| Environment | URL |
+|---|---|
+| Production | https://todo-wan.alwaysdata.net/ |
+| Staging | https://todo-wan.alwaysdata.net/staging |
+ 
+Production adalah versi utama yang dipakai pengguna. Staging adalah salinan aplikasi di alamat terpisah untuk mencoba perubahan sebelum diterapkan ke production. Hosting yang dipakai adalah Alwaysdata.
+ 
+### 1. Konfigurasi environment
+- Semua kredensial (koneksi database dan API Key) dipindahkan ke file .env, lalu dibaca aplikasi dari sana. Isi .env.example hanya berupa nama variabel dengan nilai contoh, dan file inilah yang di-commit
+![env example](assetsE07/env/env_example.png)
+- .env dimasukkan ke .gitignore supaya tidak ikut ter-commit ke repository
+![gitignore](assetsE07/env/gitignore.png)
+### 2. Database
+- Database dari komputer lokal diekspor menjadi file .sql melalui phpMyAdmin.
+![export lokal](assetsE07/database/export_lokal.png)
+- File .sql tersebut diimport ke database MySQL di Alwaysdata, juga untuk importnya melalui phpMyAdmin
+![import server](assetsE07/database/import_server.png)
+- Setelah import, tabel-tabel todo sudah ada di database server
+![tabel di server](assetsE07/database/tabel_server.png)
+### 3. Deployment dan HTTPS
+- Aplikasi production dapat dibuka melalui https://todo-wan.alwaysdata.net/
+![production](assetsE07/deploy/production.png)
+- Aplikasi staging dapat dibuka melalui https://todo-wan.alwaysdata.net/staging
+![staging](assetsE07/deploy/staging.png)
+- Production diakses lewat HTTPS, dan browser menampilkan koneksi yang aman
+![https production](assetsE07/https/https_production.png)
+- Staging juga diakses lewat HTTPS dengan hasil yang sama
+![https staging](assetsE07/https/https_staging.png)
+### 4. Staging environment
+Staging digunakan untuk mencoba perubahan sebelum diterapkan ke production. Environment dan database yang digunakan juga terpisah, sehingga perubahan yang dilakukan saat pengujian tidak memengaruhi data pada production.
+- Staging berjalan di alamat terpisah dan aplikasinya tampil normal
+![staging](assetsE07/staging/staging.png)
+### 5. Pengujian setelah deployment
+Pengujian dilakukan di URL production menggunakan browser dan Postman dengan header X-API-Key yang benar.
+- Production dapat diakses
+![akses production](assetsE07/test/akses_production.png)
+- Staging dapat diakses
+![akses staging](assetsE07/test/akses_staging.png)
+- Menu Personal tampil dengan data dari database server
+![personal](assetsE07/test/personal.png)
+- Menu Shared tampil dengan data dari database server
+![shared](assetsE07/test/shared.png)
+- Menambah todo berhasil, lalu todo baru muncul dan terpilih
+![tambah](assetsE07/test/tambah.png)
+- Mengubah todo lewat tombol Edit dan Simpan berhasil
+![edit](assetsE07/test/edit.png)
+- Mencentang todo berhasil tanpa memuat ulang halaman
+![centang](assetsE07/test/centang.png)
+- Menghapus todo berhasil dan todo hilang dari daftar
+![hapus](assetsE07/test/hapus.png)
+- Endpoint API dapat diakses lewat URL production dan menghasilkan 200 OK
+![api production](assetsE07/test/api_production.png)
+- Todo yang ditambahkan dari aplikasi tersimpan di database server
+![database](assetsE07/test/database.png)
+- Upload foto dari kamera berfungsi dan foto tampil pada panel detail
+![foto](assetsE07/test/foto.png)
+- Pada tab Network terlihat request berjalan lewat `https://`
+![https](assetsE07/test/https.png)
+- Fitur PWA tetap berfungsi pada alamat production, manifest terbaca dan service worker aktif
+![pwa](assetsE07/test/pwa.png)
+ 
 
-
-
-## Daftar Endpoint
-Semua endpoint berada di api.php dan menggunakan format URL api.php/todos atau api.php/todos/{id}.
-
-### Endpoint API
-
-| Method | URL | Fungsi | Response sukses |
-|---|---|---|---|
-| GET | api.php/todos?jenis=personal atau shared | mengambil daftar todo berdasarkan menu | 200 OK |
-| GET | api.php/todos?notifikasi=belum | mengambil todo yang notifikasinya belum terkirim | 200 OK |
-| GET | api.php/todos/{id} | mengambil detail satu todo | 200 OK |
-| POST | api.php/todos | menambah todo baru | 201 Created |
-| PUT | api.php/todos/{id} | mengubah seluruh data todo yang dapat diedit | 200 OK |
-| PATCH | api.php/todos/{id} | mengubah sebagian data | 200 OK |
-| DELETE | api.php/todos/{id} | menghapus todo beserta fotonya | 204 No Content |
-
-### Response Code
-
-| Kode | Kondisi | Contoh |
-|---|---|---|
-| 200 OK | data berhasil diambil atau diperbarui | GET, PUT, PATCH |
-| 201 Created | todo berhasil dibuat, header location berisi alamat todo baru | POST |
-| 204 No Content | todo berhasil dihapus, tanpa body | DELETE |
-| 400 Bad Request | body bukan JSON yang valid, atau ID bukan angka | POST dengan body rusak, GET api.php/todos/abc |
-| 401 Unauthorized | API Key tidak dikirim | request tanpa header X-API-Key |
-| 403 Forbidden | API Key dikirim tetapi salah | X-API-Key salah |
-| 404 Not Found | todo atau endpoint tidak ditemukan | GET api.php/todos/999, api.php/orang |
-| 405 Method Not Allowed | method tidak didukung endpoint, header allow berisi method yang diizinkan | PUT api.php/todos, POST api.php/todos/1 |
-| 422 Unprocessable Content | data tidak lolos validasi: judul kosong, nama pembuat kosong pada shared, jenis atau format tanggal salah, foto tidak valid | POST dengan judul kosong |
-| 500 Internal Server Error | kesalahan database atau server | koneksi database gagal |
-
-
-### 1. Pengujian endpoint
-Pengujian dilakukan melalui Postman dengan header X-API-Key yang benar.
-- GET daftar todo menghasilkan 200 OK
-![get daftar](assetsE06/api/get_daftar.png)
-- GET detail todo berdasarkan ID menghasilkan 200 OK
-![get detail](assetsE06/api/get_detail.png)
-- POST todo baru menghasilkan 201 Created
-![post 201](assetsE06/api/post_201.png)
-- PUT mengubah todo menghasilkan 200 OK
-![put 200](assetsE06/api/put_200.png)
-- PATCH mencentang todo menghasilkan 200 OK
-![patch 200](assetsE06/api/patch_200.png)
-- DELETE menghapus todo menghasilkan 204 No Content
-![delete 204](assetsE06/api/delete_204.png)
-
-### 2. Pengujian response code error
-- ID tidak ditemukan menghasilkan 404
-![get 404](assetsE06/api/get_404.png)
-- Endpoint tidak dikenal menghasilkan 404
-![endpoint 404](assetsE06/api/endpoint_404.png)
-- POST dengan judul kosong menghasilkan 422 beserta detail errors
-![post 422](assetsE06/api/post_422.png)
-- PUT tanpa judul menghasilkan 422
-![put 422](assetsE06/api/put_422.png)
-- Method tidak didukung menghasilkan 405 beserta header Allow
-![method 405](assetsE06/api/method_405.png)
-
-### 3. Pengujian autentikasi
-- Request tanpa API Key menghasilkan 401 Unauthorized
-![tanpa key](assetsE06/auth/tanpa_key_401.png)
-- Request dengan API Key yang salah menghasilkan 403 Forbidden
-![key salah](assetsE06/auth/key_salah_403.png)
-- Request dengan API Key yang benar menghasilkan 200 OK
-![key benar](assetsE06/auth/key_benar_200.png)
-
-### 4. Pengujian frontend
-- Menu Personal dan Shared tetap tampil dengan data dari API
-![personal](assetsE06/frontend/personal.png)
-![shared](assetsE06/frontend/shared.png)
-- Pada tab Network terlihat frontend memanggil api.php/todos dengan header X-API-Key
-![network get](assetsE06/frontend/network_get.png)
-- Menambah todo (POST 201), lalu todo baru muncul dan terpilih
-![tambah](assetsE06/frontend/tambah.png)
-- Mengubah todo melalui tombol Edit dan Simpan (PUT 200)
-![edit](assetsE06/frontend/edit.png)
-- Mencentang todo (PATCH 200) tanpa memuat ulang halaman
-![centang](assetsE06/frontend/centang.png)
-- Menghapus todo (DELETE 204)
-![hapus](assetsE06/frontend/hapus.png)
-- Upload foto dari kamera tetap berfungsi dan foto tampil pada panel detail
-![foto](assetsE06/frontend/foto.png)
-- Notifikasi tetap muncul pada waktunya, dan penanda sudah_notif dikirim lewat PATCH
-![notifikasi](assetsE06/frontend/notifikasi.png)
-- Pesan error dari API ditampilkan pada aplikasi (contoh: API Key salah)
-![error api](assetsE06/frontend/error_api.png)
+ 
